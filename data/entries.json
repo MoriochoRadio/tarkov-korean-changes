@@ -711,12 +711,12 @@
     },
     "is_submarine": true,
     "stability": "superseded",
-    "stability_detail_ko": "이후 동일 키가 다시 64회 변경됨(토글 키 22개) — 값이 더 갱신됨.",
+    "stability_detail_ko": "이후 동일 키가 다시 63회 변경됨(토글 키 22개) — 값이 더 갱신됨.",
     "recurring_event": false,
     "stability_stats": {
       "changed_keys": 51,
       "recurring_keys": 22,
-      "later_changes": 64
+      "later_changes": 63
     }
   },
   {
@@ -10530,7 +10530,7 @@
     "stability_detail_ko": "이 변경 이후 동일 키가 다시 바뀐 적 없음 — 현재까지 유지로 추정.",
     "recurring_event": false,
     "stability_stats": {
-      "changed_keys": 730,
+      "changed_keys": 391,
       "recurring_keys": 0,
       "later_changes": 0
     }
