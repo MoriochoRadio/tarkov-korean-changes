@@ -38,6 +38,9 @@
 | 📊 | **안정성 자동 판정** | 이력 대조로 `📌 안정 유지` / `♻️ 이후 갱신됨` / `🔁 반복 이벤트` 자동 분류 |
 | 🔁 | **반복 이벤트 탐지** | 주말 경험치 부스트·에어드랍 이벤트처럼 *켰다 껐다* 하는 토글을 자동 인식 |
 | 📚 | **과거 이력 백필** | `/list`·`/view/{id}` 로 과거 변경까지 수집·해석해 타임라인을 풍부하게 |
+| 👀 | **지난 방문 이후** | 다시 오면 그사이 올라온 새 기록만 모아 보기(방문 기록은 브라우저 안에만 저장) |
+| 🔢 | **바뀐 값 표** | 원문 diff 를 `항목 › 속성 · 이전 → 새 값 · ▲▼%` 로 풀고, 같은 값이 바뀐 다른 기록까지 연결 |
+| 🎯 | **아이템·맵·보스 검색** | 원문까지 검색(한글 별칭 지원 — `콜론타이` = `Kolontay`), 분류 필터, 조건이 주소에 남아 공유 가능 |
 | 🎨 | **반응형 다크 UI** | 글래스 카드·통계 필터·검색·부드러운 애니메이션의 정적 사이트(빌드리스) |
 
 <div align="center">
@@ -132,6 +135,7 @@ python scripts/backfill_apply.py
 │   └── patchnotes_manual.json # 직접 추가하는 공식 패치노트(선택)
 ├── docs/                      # ← GitHub Pages 루트
 │   ├── index.html / style.css / app.js
+│   ├── core.js                # 원문 diff 읽기·검색·지난 방문 비교(화면과 무관한 계산)
 │   ├── assets/                # README·OG 이미지
 │   └── data.json              # 빌드 산출물(사이트 피드)
 ├── tests/
@@ -183,7 +187,11 @@ LLM_PROVIDER=anthropic ANTHROPIC_API_KEY=sk-ant-... python pipeline.py
 # 2) 키 없이 구조만 확인 (스텁 모드 — 원문 diff 만 표시)
 LLM_PROVIDER=stub python pipeline.py
 
-# 3) 사이트 미리보기
+# 3) 테스트
+python -m unittest discover -s tests
+node --test tests/core.test.js
+
+# 4) 사이트 미리보기
 cd docs && python -m http.server 8000
 #  → http://localhost:8000
 ```

@@ -38,6 +38,9 @@ Going further, the full change history is cross-referenced to automatically dete
 | 📊 | **Automatic stability classification** | Cross-references history to auto-classify as `📌 stable` / `♻️ superseded` / `🔁 recurring event` |
 | 🔁 | **Recurring event detection** | Automatically recognizes on/off toggles like weekend XP boosts and airdrop events |
 | 📚 | **Historical backfill** | Collects and interprets past changes via `/list` and `/view/{id}` to enrich the timeline |
+| 👀 | **Since your last visit** | Returning visitors see only the records added since then (stored in the browser only) |
+| 🔢 | **Changed-values table** | Turns the raw diff into `item › field · old → new · ▲▼%` and links other records that changed the same value |
+| 🎯 | **Item, map and boss search** | Searches the raw diff too (with Korean aliases), filters by category, and keeps the filters in the URL |
 | 🎨 | **Responsive dark UI** | A static, buildless site with glass cards, stat filters, search, and smooth animations |
 
 <div align="center">
@@ -132,6 +135,7 @@ python scripts/backfill_apply.py
 │   └── patchnotes_manual.json # manually added official patch notes (optional)
 ├── docs/                      # ← GitHub Pages root
 │   ├── index.html / style.css / app.js
+│   ├── core.js                # Diff parsing, search, last-visit logic (no DOM)
 │   ├── assets/                # README/OG images
 │   └── data.json              # build output (site feed)
 ├── tests/
@@ -184,7 +188,11 @@ LLM_PROVIDER=anthropic ANTHROPIC_API_KEY=sk-ant-... python pipeline.py
 # 2) Check the structure without a key (stub mode — shows raw diffs only)
 LLM_PROVIDER=stub python pipeline.py
 
-# 3) Preview the site
+# 3) Tests
+python -m unittest discover -s tests
+node --test tests/core.test.js
+
+# 4) Preview the site
 cd docs && python -m http.server 8000
 #  → http://localhost:8000
 ```
