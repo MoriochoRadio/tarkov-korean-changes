@@ -8,10 +8,15 @@
   <meta property="og:title" content="SILENT.CHANGES — 타르코프 잠수함 패치 인텔" />
   <meta property="og:description" content="EFT 코드 변경을 매일 가로채 한글로 해석. 오늘 타르코프는 무엇이 몰래 바뀌었나?" />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://moriochoradio.github.io/tarkov-korean-changes/" />
+  <meta property="og:image" content="https://moriochoradio.github.io/tarkov-korean-changes/assets/preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#0a0b08" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <!-- dynamic-subset: 같은 Pretendard 를 화면에 쓰인 글자 묶음만 내려받는다(통짜 3벌 2.3MB → 필요한 조각만) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -33,7 +38,7 @@
           <span class="dot" aria-hidden="true"></span><span>FEED ACTIVE</span>
         </span>
         <span class="hud-sep" aria-hidden="true">//</span>
-        <span class="hud-sync" id="generated-at">SYNC ····</span>
+        <span class="hud-sync" id="generated-at">SYNC ····. ··. ··. ·· ·:·· KST · ··· RECORDS</span>
         <span class="hud-spacer"></span>
         <a class="hud-src" href="https://changes.tarkov-changes.com/latest" target="_blank" rel="noopener">SOURCE: tarkov-changes ↗</a>
       </div>
@@ -43,7 +48,7 @@
         <h1>SILENT<span class="dot-glyph">.</span>CHANGES</h1>
         <p class="tagline">
           에스케이프 프롬 타르코프의 <strong>몰래 바뀐 게임 코드(사일런트 체인지)</strong>를
-          매일 가로채 한글로 해석합니다. 공식 공지와 연결되면 출처를, 아니면
+          매일 가로채 한글로 해석합니다. 공식 공지가 있으면 출처를 달고, 없으면
           <span class="badge badge-intel inline">잠수함 패치</span>로 분류합니다.
         </p>
       </div>
@@ -51,13 +56,22 @@
   </header>
 
   <!-- ============ 히어로: 최신 가로챈 전송 ============ -->
-  <section class="hero" id="hero" aria-label="최신 변경" hidden></section>
+  <!-- 불러오는 동안의 자리 표시(스켈레톤)를 미리 넣어 둔다 — 데이터가 오면 app.js 가 바꿔 끼운다 -->
+  <section class="hero" id="hero" aria-label="최신 변경"><div class="skeleton hero-skel" aria-hidden="true"></div></section>
+
+  <!-- ============ 다시 온 사람에게만: 지난 방문 이후 새 기록(app.js renderVisit) ============ -->
+  <section class="visit wrap" id="visit" aria-label="지난 방문 이후" hidden></section>
 
   <!-- ============ 리드아웃: 통계 + 활동 그래프 ============ -->
   <section class="readout wrap" aria-label="요약 통계">
-    <div id="stats" class="stats" role="group" aria-label="분류별 카운트"></div>
+    <div id="stats" class="stats" role="group" aria-label="분류별 카운트">
+      <div class="stat stat-skel" aria-hidden="true"><span class="stat-num">&nbsp;</span><span class="stat-label">&nbsp;</span></div>
+      <div class="stat stat-skel" aria-hidden="true"><span class="stat-num">&nbsp;</span><span class="stat-label">&nbsp;</span></div>
+      <div class="stat stat-skel" aria-hidden="true"><span class="stat-num">&nbsp;</span><span class="stat-label">&nbsp;</span></div>
+      <div class="stat stat-skel" aria-hidden="true"><span class="stat-num">&nbsp;</span><span class="stat-label">&nbsp;</span></div>
+    </div>
     <figure class="spark" id="spark" aria-hidden="true">
-      <figcaption class="spark-cap">ACTIVITY · 가로챈 변경 추이</figcaption>
+      <figcaption class="spark-cap">ACTIVITY · 변경량 추이 (로그 눈금)</figcaption>
       <div class="spark-bars" id="spark-bars"></div>
     </figure>
   </section>
@@ -67,10 +81,13 @@
     <div class="wrap controls">
       <div class="search-wrap">
         <span class="search-icon" aria-hidden="true">⌕</span>
-        <input id="search" type="search" placeholder="검색 — 요약 · 태그 · 키 경로  ( / )" autocomplete="off" />
+        <input id="search" type="search" aria-label="기록 검색" placeholder="검색 — 아이템 · 맵 · 보스 이름" autocomplete="off" />
         <kbd class="search-kbd" aria-hidden="true">/</kbd>
       </div>
       <div class="control-group">
+        <label class="sort-wrap">
+          <select id="type" aria-label="분류"><option value="">전체 분류</option></select>
+        </label>
         <label class="sort-wrap">
           <span class="sort-label">정렬</span>
           <select id="sort" aria-label="정렬 기준">
@@ -83,25 +100,30 @@
       </div>
     </div>
     <div class="wrap filters" id="filters" role="group" aria-label="필터">
-      <button class="chip active" data-filter="all">전체</button>
-      <button class="chip" data-filter="submarine">🌊 잠수함</button>
-      <button class="chip" data-filter="linked">🔗 공지 연결</button>
-      <button class="chip" data-filter="stable">📌 안정 유지</button>
-      <button class="chip" data-filter="recurring">🔁 반복 이벤트</button>
+      <button class="chip active" type="button" data-filter="all" aria-pressed="true">전체</button>
+      <button class="chip" type="button" data-filter="submarine" aria-pressed="false">🌊 잠수함</button>
+      <button class="chip" type="button" data-filter="linked" aria-pressed="false">🔗 공지 연결</button>
+      <button class="chip" type="button" data-filter="stable" aria-pressed="false">📌 안정 유지</button>
+      <button class="chip" type="button" data-filter="recurring" aria-pressed="false">🔁 반복 이벤트</button>
       <span class="chip-sep" aria-hidden="true"></span>
-      <button class="chip sev-chip" data-sev="major">큰 변화</button>
-      <button class="chip sev-chip" data-sev="minor">보통</button>
-      <button class="chip sev-chip" data-sev="trivial">사소함</button>
+      <button class="chip sev-chip" type="button" data-sev="major" aria-pressed="false">큰 변화</button>
+      <button class="chip sev-chip" type="button" data-sev="minor" aria-pressed="false">보통</button>
+      <button class="chip sev-chip" type="button" data-sev="trivial" aria-pressed="false">사소함</button>
     </div>
   </nav>
 
-  <div class="wrap result-line"><span id="result-count" class="muted"></span></div>
+  <div class="wrap result-line">
+    <span id="result-count" class="muted" role="status"></span>
+    <button id="result-reset" class="link-btn" type="button" hidden>조건 지우기</button>
+  </div>
 
-  <main id="feed" class="wrap"></main>
+  <main id="feed" class="wrap" tabindex="-1">
+    <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+  </main>
 
   <footer class="wrap">
     <p class="muted">
-      팬 제작 비공식 프로젝트입니다. 해석은 LLM 자동 생성이라 오류가 있을 수 있습니다.
+      팬 제작 비공식 프로젝트입니다. 해석은 AI가 자동으로 써서 틀릴 수 있습니다.
       원본 데이터 출처: <a href="https://changes.tarkov-changes.com/" target="_blank" rel="noopener">tarkov-changes.com</a>.
     </p>
     <p class="muted small">SILENT.CHANGES // 매일 자동 갱신 · GitHub Pages</p>
@@ -109,6 +131,8 @@
 
   <button id="to-top" class="to-top" type="button" aria-label="맨 위로" hidden>↑</button>
 
+  <noscript><p class="wrap empty">기록을 보려면 자바스크립트를 켜 주세요. 원문은 <a href="https://changes.tarkov-changes.com/">tarkov-changes.com</a>에서 볼 수 있습니다.</p></noscript>
+  <script src="core.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
