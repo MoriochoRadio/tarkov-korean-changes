@@ -1,225 +1,139 @@
+<img src=".github/readme/banner_en.png" width="100%" alt="tarkov-korean-changes — Tarkov's unannounced changes, read in Korean daily. Solo personal project, Jun – Dec 2026, built with an AI coding tool (Claude), unofficial fan project. 125 change records (116 silent · 7 linked · 2 source errors), 162 of 190 scheduled runs succeeded (2026-06-15 to 12-22), 36 judged recurring (values flipped back, automatic)">
+
 <div align="center">
 
-# 🛠️ Tarkov Silent Changes — Korean Interpretation
+[![Daily run](https://github.com/MoriochoRadio/tarkov-korean-changes/actions/workflows/daily.yml/badge.svg)](https://github.com/MoriochoRadio/tarkov-korean-changes/actions/workflows/daily.yml) ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white) ![Groq](https://img.shields.io/badge/Groq-LLM_API-F55036) ![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-static_site-222222?logo=githubpages&logoColor=white) ![License](https://img.shields.io/badge/License-MIT-green)
 
-🇰🇷 [한국어](README.md) · 🇬🇧 English
+**See it live → [moriochoradio.github.io/tarkov-korean-changes](https://moriochoradio.github.io/tarkov-korean-changes/)**
 
-**A static web app that automatically translates and interprets Escape From Tarkov's *silently changed game code (silent changes)* into Korean every day**
-
-[![Live Demo](https://img.shields.io/badge/▶_Live_Demo-바로가기-c9a24b?style=for-the-badge)](https://moriochoradio.github.io/tarkov-korean-changes/)
-
-[![GitHub Pages](https://img.shields.io/badge/Hosting-GitHub_Pages-222?logo=github)](https://moriochoradio.github.io/tarkov-korean-changes/)
-[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![LLM](https://img.shields.io/badge/LLM-Groq_(free·auto_model_selection)-f55036)](https://console.groq.com/docs/models)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Data](https://img.shields.io/badge/원본-tarkov--changes.com-4aa3c9)](https://changes.tarkov-changes.com/)
-
-<br/>
-
-<img src="docs/assets/preview.png" alt="Site preview" width="820" />
+[한국어](README.md) | **English**
 
 </div>
 
----
+> [!IMPORTANT]
+> An unofficial fan project for Escape from Tarkov, not affiliated with the developer Battlestate Games. The Korean interpretations are mostly written automatically by an LLM (an AI model that generates text) and can be wrong, so the site shows the original text next to them. The code was made with an AI coding tool (Claude); what I did and what AI did are listed [below](#work-split-with-ai).
 
-The source data comes from [Tarkov Silent Changes](https://changes.tarkov-changes.com/);
-when a change can be linked to official patch notes, a link is shown — otherwise it is labeled a **"silent change"**.
-Going further, the full change history is cross-referenced to automatically determine whether each change **has held stable / was later superseded / is a recurring event**.
+## At a glance
 
-> ⚠️ This is an unofficial fan project. The interpretations are LLM-generated and may contain errors.
+<table>
+<tr><th width="130" align="left">Intent</th><td>Read Tarkov's unannounced game setting changes in Korean every day, and also see whether each change still holds today</td></tr>
+<tr><th align="left">Period · Team</th><td>Jun – Dec 2026 · solo · personal project built with an AI coding tool (scheduled once a day since 2026-06-15)</td></tr>
+<tr><th align="left">Stack</th><td>Python 3.11 · requests · BeautifulSoup · Groq API (LLM) · GitHub Actions · GitHub Pages · vanilla JavaScript</td></tr>
+<tr><th align="left">My role</th><td><b>Setting the topic and requirements, running and checking what AI produced before accepting it · registering the Groq API key and setting up GitHub Pages</b></td></tr>
+<tr><th align="left">Key results</th><td><b>125 change records</b> published (as of 2026-12-22) · 116 silent (no matching notice found) · 7 linked to a notice · 2 source errors<br><b>162 of 190 scheduled runs succeeded</b> (GitHub Actions records, 2026-06-15 to 12-22), 36 in a row since Nov 16<br><b>36 records</b> automatically judged recurring events (values that returned to an earlier value) · for 6 of them, the experience multiplier records, the data shows the value going to 25x on a Friday and back to its earlier value on a Monday, three times</td></tr>
+</table>
 
-## ✨ Key Features
+<p align="center">
+<a href="#1-why-i-built-it">Why I built it</a> ·
+<a href="#2-what-it-does">What it does</a> ·
+<a href="#3-how-i-built-it">How I built it</a> ·
+<a href="#4-results-and-limits">Results and limits</a> ·
+<a href="#5-review">Review</a> ·
+<a href="#code-and-running-it">Code and running it</a>
+</p>
 
-| | Feature | Description |
+## 1. Why I built it
+
+Escape from Tarkov sometimes changes game setting values without a notice; this project calls these "silent" changes (in Korean, "submarine patches"). [tarkov-changes.com](https://changes.tarkov-changes.com/list) publishes the raw changes, but they are comparisons of setting files (diffs) full of English key names and numbers, which are hard to read as they are.
+
+| Problem | Today | This project |
 |---|---|---|
-| 🔎 | **Silent change tracking** | Collects the latest changes from `changes.tarkov-changes.com` every day |
-| 🇰🇷 | **Automatic Korean interpretation** | An LLM unpacks the diff and explains "what it means in-game" (including before/after and impact) |
-| 🌊 | **Silent-patch detection** | Matches changes against official patch notes; if no corresponding announcement exists, they're flagged as silent changes |
-| 📊 | **Automatic stability classification** | Cross-references history to auto-classify as `📌 stable` / `♻️ superseded` / `🔁 recurring event` |
-| 🔁 | **Recurring event detection** | Automatically recognizes on/off toggles like weekend XP boosts and airdrop events |
-| 📚 | **Historical backfill** | Collects and interprets past changes via `/list` and `/view/{id}` to enrich the timeline |
-| 👀 | **Since your last visit** | Returning visitors see only the records added since then (stored in the browser only) |
-| 🔢 | **Changed-values table** | Turns the raw diff into `item › field · old → new · ▲▼%` and links other records that changed the same value |
-| 🎯 | **Item, map and boss search** | Searches the raw diff too (with Korean aliases), filters by category, and keeps the filters in the URL |
-| 🎨 | **Responsive dark UI** | A static, buildless site with glass cards, stat filters, search, and smooth animations |
+| **Hard-to-read&nbsp;source** | Changes appear only as diffs of English key names and numbers | An LLM writes what changed and how, as Korean sentences with old → new values |
+| **Announced&nbsp;or&nbsp;not** | You have to look up whether a change was in the official patch notes | Compares with patch notes from 2 days before and after the post date, and labels each record linked or silent (since the 2026-09-30 fix) |
+| **Still&nbsp;valid?** | Weekend-only event values and lasting changes are mixed together | Compares the later history of the same value and labels it stable · superseded · recurring event |
 
-<div align="center">
-<img src="docs/assets/preview-card.png" alt="Change card detail" width="620" />
-<br/><sub>Change card — silent-patch detection · automatic stability classification · before/after · raw diff</sub>
-</div>
+## 2. What it does
 
-## ⚙️ How It Works
+Once a day it fetches new changes from the source site, stores them as records with a Korean interpretation, a notice check and a stability verdict, and lets you search and read them on one website. Below is the deployed site captured at phone width.
 
-```
-Daily (GitHub Actions cron)
-  └─ pipeline.py
-       1) scrape      find new changes on changes.tarkov-changes.com/list (latest 50) and collect them via /view/{id}
-                      + auto-backfill up to 2 missed past changes per run
-       2) patchnotes  gather candidate official patch notes (manual + EFT wiki changelog)
-       3) interpret   Korean interpretation via LLM + patch-note matching → silent-patch detection
-       4) stability   cross-reference full history for automatic stability classification
-       5) store       append only new entries to data/entries.json
-       6) build       generate docs/data.json (the feed the site reads)
-  └─ commit the changes → GitHub Pages statically hosts docs/
-```
+<img src=".github/readme/screens_en.png" width="100%" alt="Three screens of the deployed site (phone width, captured 2026-12-24; the site itself is in Korean). 1 First screen: the latest change, and counts of 125 records · 116 silent · 38 stable · 36 recurring. 2 List: search box, category and sort selectors, filters for silent · linked · stable, and two record cards. 3 One record opened: an experience multiplier increase with a silent-patch note, the automatic stability verdict (6 of 6 changed values have returned to an earlier value before), and old value 12x to new value 25x">
 
-The static site (`docs/`) renders by reading a single `data.json` file, with no separate build step.
+| User | What they can do |
+|---|---|
+| **Korean-speaking Tarkov&nbsp;players** | Read recent changes as Korean summaries, search by item · map · boss name (Korean aliases also match the English source), filter by kind · size · category, see what is new since the last visit |
+| **People&nbsp;who&nbsp;want to check&nbsp;the&nbsp;values** | Open each record's verdict reasoning, old → new value table, raw diff and link to the source page |
 
-## 📊 Automatic Stability Classification
+## 3. How I built it
 
-Each change's raw diff is parsed into `(file, key path, old value, new value)` units, and by looking at
-how the same key changes later across the full history, changes are classified automatically (`scripts/stability.py`).
+GitHub Actions runs a Python script once a day to collect → interpret → judge → store, commits the result file (`docs/data.json`), and GitHub Pages serves it as is. There is no separate server or database.
 
-- 📌 **stable** — the same key has never changed again after this change (presumed still in effect).
-- ♻️ **superseded** — the same key changed again later (not a revert). The value has since been updated further.
-- 🔁 **recurring** — the majority of the key's changes are toggles reverting to a previous state.
-  Automatically catches **changes that flip on and off repeatedly**, like weekend XP boosts and airdrop events.
-
-> 💡 In practice, this feature revealed through data that an **XP multiplier change to 25** that looked like a
-> "permanent silent patch" was actually a **weekend boost** recurring *ON on Friday · OFF on Monday*.
-
-Classification runs automatically in the daily pipeline; when the logic or history changes, recompute everything with:
-
-```bash
-python scripts/recompute_stability.py
+```mermaid
+flowchart LR
+    U[Topic · requirements<br/>key · deploy setup] --> A[Daily scheduled run<br/>GitHub Actions]
+    A --> S[Collect new changes<br/>requests · BeautifulSoup]
+    S --> L[Korean interpretation<br/>notice check · Groq LLM]
+    W[Official patch notes<br/>EFT Wiki] --> L
+    L --> T[Stability verdict<br/>value history]
+    T --> D[Commit data.json<br/>GitHub Pages]
+    D --> C[Check run results<br/>accept fixes]
+    classDef mine fill:#FFFFFF,stroke:#C8322B,stroke-width:3px,color:#C8322B
+    classDef plain fill:#FFFFFF,stroke:#9AA0A8,stroke-width:1px,color:#2B3038
+    class U,C mine
+    class A,S,W,L,T,D plain
 ```
 
-## 🧭 Why I Built It This Way — Technical Choices Q&A
+<p align="center"><sub>Thick red border = parts I decided and checked · gray = automated steps built with an AI coding tool</sub></p>
 
-**Q. Why Python?**
-A. The core of this project is HTML scraping (`requests` + `BeautifulSoup`), regex-based diff parsing (`scripts/stability.py`), and JSON processing — all things Python solves with the least code. There are effectively only 2 external dependencies (requests, beautifulsoup4), so a single `pip install` on a GitHub Actions runner makes it reproducible every day.
+### Work split with AI
 
-**Q. Where does the data (game code diffs) come from, and why that approach?**
-A. There is no official API, so I parse the `/list` (id, version and post time of the latest 50 changes) and `/view/{id}` (individual change) pages that [tarkov-changes.com](https://changes.tarkov-changes.com/) exposes without login (`/latest` is only a fallback when the list can't be fetched). Reading only `/latest` (single most recent change) used to miss changes when two or more were posted in a day, and during the lock period it collected changes without a view id so the same change was stored twice — switching to the list means every entry is stored under its numeric view id, and missed past changes are filled in a few per run. To avoid burdening the source site, requests are made **only once a day** (the backfill also inserts delays between requests and declares an identifiable User-Agent), transient failures like 502/530 are handled with exponential backoff, and since the list shows the latest 50 changes a day or two of outage loses nothing, so a run only fails **after two consecutive days of failure** to flag a possible block or site-structure change.
+| | Work |
+|---|---|
+| **AI&nbsp;coding&nbsp;tools** | Writing the collect · interpret · judge scripts, the site and the tests. Finding the cause of failures and fixing them (causes and fixes are recorded in commit messages). 29 of the 32 commits pushed from my account carry a Claude co-author line (as of 2026-12-23) |
+| **Me** | Setting the topic and requirements, running and checking what AI produced before accepting it, registering the Groq API key and setting up GitHub Pages |
 
-**Q. Why a static (buildless) web app?**
-A. The data changes only once a day, so a server, database, and framework are all overkill. The pipeline generates just one file, `docs/data.json`; vanilla JS reads and renders it, and GitHub Pages hosts it for free — operating cost and maintenance surface both converge to zero.
+<img src=".github/readme/runs_en.png" width="100%" alt="Scheduled runs by month (GitHub Actions records, 2026-06-15 to 12-22, 162 of 190 succeeded). Success / total: Jun 15/16 (Jun 19: source site returned 502), Jul 30/31, Aug 19/31 (Jul 31 – Aug 13: GitHub Models, the free LLM in use, was being phased out; moved to Groq on Aug 14), Sep 30/30, Oct 31/31, Nov 15/29 (Nov 2 – 15: source page redesigned; parser fixed on Nov 16), Dec 22/22. Scheduled runs only, 7 manual runs excluded, by run start date (UTC), 36 in a row since Nov 16">
 
-**Q. Why was "automatic stability classification" needed, and how was it implemented?**
-A. Silent changes come with no announcement, so the real problem was that you couldn't tell "is this change still in effect?" So I parse diffs into `(file, key path, old value, new value)` units, build a per-key timeline index over the full history, and auto-classify as `stable / superseded / recurring` based on whether the same key changes again later, or whether toggles reverting to a previous value form the majority (`scripts/stability.py`). This logic proved with data that an "XP multiplier change that looked like a permanent patch" was actually an event switching on and off every weekend.
+<p align="center"><sub>Both clusters of failures came when an outside service changed. The table below is the November case.</sub></p>
 
-**Q. Why GitHub Actions?**
-A. A once-a-day cron batch needs no always-on server, and Actions covers collect → LLM interpretation → commit results → Pages deploy on one platform, for free. Commit permission comes from the automatically provided `GITHUB_TOKEN` (`permissions: contents: write`), and LLM calls need just one secret, `GROQ_API_KEY`. Only when a human needs to look (key authentication failure, no usable model, two consecutive days of scrape failures, held entries stuck for 3+ days) does the last step fail **after the commit and deploy are done**, so the alert arrives as GitHub's failure email. Setting the cron to 14:23 UTC rather than on the hour was also the result of measuring, then avoiding, the 1–2 hour delays of GitHub's congested cron slots.
+<table>
+<tr><th width="90" align="left">Situation</th><td>Between 2026-10-28 and 30 the source site changed the layout of its change detail page, so the parser (the code that reads the page) could not find the body. The pipeline treated this as "not public yet", and 18 new changes piled up uninterpreted. When records stay held for more than 3 days, the pipeline marks the run as failed so that a person takes a look. As a result, 14 scheduled runs in a row (Nov 2 – 15) were marked failed, while collection and commits continued every day.</td></tr>
+<tr><th align="left">Action</th><td>On 2026-11-16 the cause was found with the AI coding tool and the parser was fixed to read the new layout. Real post-redesign pages were saved as test data with <b>15 tests</b>, and a page with neither a lock notice nor a body is now reported the same day as a "suspected layout change".</td></tr>
+<tr><th align="left">Result</th><td>Three manual runs that day cleared the held records, <b>18 → 10 → 2 → 0</b> (the first two were still marked failed while records remained held). Scheduled runs then <b>succeeded 36 times in a row</b> (2026-11-16 to 12-22).</td></tr>
+</table>
 
-**Q. Why Groq, and how is the model chosen?**
-A. With one call a day, Groq's free tier is plenty. But free models disappear on a scale of months (in summer 2026, GitHub Models was retired and Groq's llama-3.3-70b was shut down), and each time the code had to be fixed — so I switched to **automatic model selection**. Every run queries Groq's list of active models and tries them in order of preference (`gpt-oss-120b` → `qwen3.8-27b` → `gpt-oss-20b` → other gpt-oss/qwen/kimi/llama models), moving to the next candidate on a retired/not-found error and retrying without any parameter a model rejects. The model that produced each interpretation is recorded in the entry's `interpreter` field. Transient errors such as 429/5xx are absorbed by retries; if it still fails, that day's entry is held as "pending interpretation" and automatically retried on the next run — a failure email arrives **only when a human needs to act**, such as an invalid key or no usable model. `scripts/interpret.py` is built with a provider abstraction, so a single environment variable also switches to Anthropic/OpenAI.
+## 4. Results and limits
 
-## 📚 Historical Backfill (Optional)
+| Item | Result |
+|---|---|
+| Published&nbsp;records | **125** (as of 2026-12-22, source posts dated 2026-03-05 to 12-17) · 116 silent · 7 linked to a notice · 2 source errors (the source site published a server error response as a change; not game changes). 47 of the 116 silent records were labeled before the 2026-09-30 fix that added the patch-note comparison · the interpretations of 7 past records were written in separately, not by the automatic run (`data/backfill_interp.json`) |
+| Stability&nbsp;verdicts | Automatic rule-based verdicts on 123 game changes: 38 stable · 45 superseded · **36 recurring events** · 4 undetermined. The 6 records where the experience multiplier went up on Fridays (May 29 · Jun 12 · Jul 24) and back down on Mondays (Jun 1 · Jun 15 · Jul 27) are grouped as recurring events (by source post time, US Eastern) |
+| Scheduled&nbsp;runs | **162 of 190 succeeded** (2026-06-15 to 12-22). 27 of the 28 failures fall in two periods (Jul 31 – Aug 13, Nov 2 – 15); between them, all 80 runs from Aug 14 to Nov 1 succeeded. Each of the two failure periods was fixed about two weeks in · runs start later than the scheduled time (median 8.6 hours over the latest 30 runs up to 2026-12-22) |
+| Tests | 15 for collection and hold handling (Python unittest) · 8 for the site's calculations (Node.js) pass (run locally on 2026-12-24, Korean Windows · Python UTF-8 mode). They do not run automatically in the workflow |
 
-The daily pipeline automatically interprets and fills in changes missing from the latest 50 shown on `/list`, up to 2 per run (`BACKFILL_PER_RUN` in `pipeline.py`). For older history, collect it via `/view/{id}` as below and fill in Korean interpretations.
+> [!WARNING]
+> **Limits** — How accurate the Korean interpretations are has not been measured (there is only an automatic check that flags numbers not found in the source, 6 records so far, and no record of a person comparing interpretations with the source). The stability verdicts are also automatic rule-based labels; apart from the 6 experience multiplier records, there is no record of checking whether the 36 recurring verdicts are real recurring events. "Silent" means no matching notice was found, not that no notice exists: only records interpreted after the 2026-09-30 fix were compared with the wiki patch notes from 2 days before and after the post date, and the 47 records before it were labeled silent with no patch-note list to compare against. A "successful" run means the workflow ran to the end, not that the day's interpretations were right.
 
-```bash
-# 1) Harvest past raw data (politely, with delays between requests)
-python scripts/backfill_harvest.py --start <latest-id> --count 120 --delay 0.7
-# 2) Write Korean interpretations in data/backfill_interp.json, then merge and apply
-python scripts/backfill_apply.py
-```
+## 5. Review
 
-## 🗂️ Folder Structure
+All three cases where scheduled runs failed (a source site error · the retirement of a free LLM service · a source page redesign) were changes outside this repository. The fixes added retries for brief errors (Jun 20), kept an LLM failure from stopping the whole run and **reported a failure only when a person needs to look** (Sep 30), and reported a suspected layout change the same day (Nov 16).
 
-```
-.
-├── pipeline.py                # daily pipeline orchestrator (+ automatic stability classification)
-├── scripts/
-│   ├── scrape.py              # site parsing
-│   ├── patchnotes.py          # official patch note collection
-│   ├── interpret.py           # LLM interpretation + matching
-│   ├── stability.py           # diff parsing + stability classification (toggle/re-change detection)
-│   ├── backfill_harvest.py    # harvest past /view/{id} history (raw)
-│   ├── backfill_apply.py      # merge and apply past interpretations (backfill_interp.json)
-│   └── recompute_stability.py # recompute stability for all existing entries
-├── data/
-│   ├── entries.json           # accumulated interpretation data (source store)
-│   ├── history_raw.json       # raw past history (basis for recurrence detection)
-│   ├── backfill_interp.json   # Korean interpretations of past entries (hand-curated)
-│   └── patchnotes_manual.json # manually added official patch notes (optional)
-├── docs/                      # ← GitHub Pages root
-│   ├── index.html / style.css / app.js
-│   ├── core.js                # Diff parsing, search, last-visit logic (no DOM)
-│   ├── assets/                # README/OG images
-│   └── data.json              # build output (site feed)
-├── tests/
-├── .github/workflows/daily.yml
-└── requirements.txt
-```
+**If I did it again**, I would start by comparing a sample of interpretations with the source and recording how many were right.
 
-## 🚀 Deployment (GitHub)
+## Code and running it
 
-1. **Push this folder to a GitHub repository.**
-
-2. **Enable GitHub Pages** — `Settings → Pages → Build and deployment`
-   - Source: **Deploy from a branch**
-   - Branch: **main** / folder **`/docs`** → Save
-   - After a moment, check `https://<username>.github.io/<repo-name>/`.
-
-3. **LLM setup — Groq free tier, automatic model selection** 🎉
-   Get a free API key from [Groq](https://console.groq.com/keys) and register it as `GROQ_API_KEY`
-   under `Settings → Secrets and variables → Actions → Secrets` — that's it.
-   The model is picked automatically from the active list on every run, so **there's nothing to change
-   when a free model is retired.** (One call a day, so the free tier is plenty.) Only in situations that
-   need a human — key authentication failure, no usable model — does the workflow fail after committing
-   and deploying, which sends GitHub's failure email.
-
-   - Optional settings under `Settings → Secrets and variables → Actions → Variables`:
-     - `GROQ_MODEL` = pin a specific model, e.g. `openai/gpt-oss-120b` (falls back to automatic selection if it disappears from the list)
-     - `PATCHNOTES_URL` = an extra patch-notes page to scrape links from (leave empty by default — official patch notes are collected automatically via the EFT wiki changelog API)
-   - Only if you want to **switch to a paid provider** (optional):
-     - **Variables** → `LLM_PROVIDER` = `anthropic` or `openai` (model via `LLM_MODEL`)
-     - **Secrets** → register `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`
-
-4. **Check workflow permissions** — `Settings → Actions → General → Workflow permissions` →
-   enable **Read and write permissions** (required for the bot to commit results).
-
-5. **First run** — `Actions` tab → "매일 타르코프 변경 해석" (Daily Tarkov change interpretation) → run manually via **Run workflow**.
-   It then runs automatically every day (adjust via the cron in `daily.yml`).
-
-## 💻 Run/Test Locally
+| Location | Contents |
+|---|---|
+| [`pipeline.py`](pipeline.py) | The daily run itself (collect → interpret → judge → store, retry of held records, alert decisions) |
+| [`scripts/`](scripts/) | Collection `scrape.py` · patch notes `patchnotes.py` · LLM interpretation `interpret.py` · stability verdict `stability.py` |
+| [`docs/`](docs/) | The site (`index.html` · `app.js` · `core.js`) and the record file it reads, `data.json`. The GitHub Pages folder |
+| [`data/`](data/) | Accumulated records `entries.json` · past raw changes `history_raw.json` |
+| [`tests/`](tests/) · [`daily.yml`](.github/workflows/daily.yml) | Collection and site calculation tests · daily run settings |
 
 ```bash
 pip install -r requirements.txt
-
-# 1) Automatic interpretation with Groq (free tier, automatic model selection)
-export GROQ_API_KEY=gsk_...
-python pipeline.py
-
-# 1-b) Interpret with a paid provider
-LLM_PROVIDER=anthropic ANTHROPIC_API_KEY=sk-ant-... python pipeline.py
-
-# 2) Check the structure without a key (stub mode — shows raw diffs only)
-LLM_PROVIDER=stub python pipeline.py
-
-# 3) Tests
-python -m unittest discover -s tests
-node --test tests/core.test.js
-
-# 4) Preview the site
-cd docs && python -m http.server 8000
-#  → http://localhost:8000
+python -X utf8 -m unittest discover -s tests   # 15 collection and hold-handling tests
+node --test tests/core.test.js                 # 8 site calculation tests
+python -m http.server 8000 --directory docs    # preview the site → http://localhost:8000
 ```
 
-## 🔧 Customization Points
+The workflow uses Python 3.11; the commands above were checked on Korean Windows with Python 3.12 and Node.js 24. Without `-X utf8`, sending the output to a file or pipe makes 4 of the 15 tests fail with an output encoding (cp949) error. The daily run (`python pipeline.py`) reads the live source site and needs the repository secret `GROQ_API_KEY`; setup steps are in the [project notes](.github/readme/프로젝트_기록.md) (in Korean).
 
-- **Interpretation quality/tone**: edit `SYSTEM_PROMPT` and `USER_TEMPLATE` in `scripts/interpret.py`.
-- **Patch-note matching accuracy**: add official announcements directly to `data/patchnotes_manual.json`
-  and they will be used first as LLM matching candidates (a safety net when automatic collection is blocked).
-- **Stability sensitivity**: `RECURRING_RATIO` in `scripts/stability.py` (default 0.5).
-- **Number of items shown**: `FEED_LIMIT` in `pipeline.py`.
-- **Run time**: the cron in `.github/workflows/daily.yml`.
-- **Theme/design**: `docs/style.css` (color variables at the top of `:root`).
+## More
 
-## ⚠️ Limitations and Caveats
+| Document | Contents |
+|---|---|
+| [Full&nbsp;project&nbsp;notes](.github/readme/프로젝트_기록.md) | The entire previous README (technical choices Q&A · deploying to your own repository · changing settings · folder layout, in Korean) |
+| [Stability&nbsp;verdict&nbsp;definitions](.github/readme/프로젝트_기록.md#-안정성-자동-판정) | The rules that separate stable · superseded · recurring event. The section the comment in `scripts/stability.py` points to (in Korean) |
+| [tarkov-companion](https://github.com/MoriochoRadio/tarkov-companion) | A Korean companion web app repository for the same game |
 
-- The no-login `/list` page shows only the latest 50 changes. The everyday pipeline collects new changes from it and auto-backfills missing ones;
-  older history is backfilled manually with `scripts/backfill_harvest.py` (`/view/{id}`).
-- If the site's structure changes, the parsing in `scripts/scrape.py` may need adjusting.
-- The default provider (Groq free tier) is free. API costs arise only if you switch to a paid provider.
-- Respect the source site's and BSG's terms of service and robots policies. To avoid excessive requests, calls are made only once a day.
-
-## 📜 License / Disclaimer
-
-- The code is distributed under the [MIT License](LICENSE).
-- The rights to *Escape from Tarkov* and related assets belong to **Battlestate Games**.
-  This project is an unofficial fan work unrelated to BSG, and the data source is
-  [tarkov-changes.com](https://changes.tarkov-changes.com/).
-
-<div align="center"><sub>Made with 🛠️ for the Tarkov community</sub></div>
+<sub>Raw changes: [tarkov-changes.com](https://changes.tarkov-changes.com/list) · patch notes: [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com/wiki/Changelog) · Escape from Tarkov belongs to Battlestate Games · unofficial fan project · code under the [MIT License](LICENSE)</sub>
