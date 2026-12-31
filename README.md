@@ -136,4 +136,4 @@ python -m http.server 8000 --directory docs    # 사이트 미리보기 → http
 | [안정성&nbsp;판정&nbsp;정의](.github/readme/프로젝트_기록.md#-안정성-자동-판정) | 안정 유지 · 이후 갱신 · 반복 이벤트를 나누는 기준. `scripts/stability.py` 주석이 가리키는 절 |
 | [tarkov-companion](https://github.com/MoriochoRadio/tarkov-companion) | 같은 게임을 다루는 한국어 컴패니언 웹 저장소 |
 
-<sub>변경 원문: [tarkov-changes.com](https://changes.tarkov-changes.com/list) · 패치노트: [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com/wiki/Changelog) · Escape from Tarkov의 권리는 Battlestate Games에 있습니다 · 비공식 팬 프로젝트 · 코드 [MIT License](LICENSE)</sub>
+<sub>변경 원문: [tarkov-changes.com](https://changes.tarkov-changes.com/list) · 패치노트: [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com/wiki/Changelog) · Escape from Tarkov의 권리는 Battlestate Games에 있습니다 · 비공식 팬 프로젝트 · 코드 [MIT License](LICENSE) · [가져온 자료의 조건](THIRD_PARTY_NOTICES.md)</sub>

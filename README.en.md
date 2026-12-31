@@ -136,4 +136,4 @@ The workflow uses Python 3.11; the commands above were checked on Korean Windows
 | [Stability&nbsp;verdict&nbsp;definitions](.github/readme/프로젝트_기록.md#-안정성-자동-판정) | The rules that separate stable · superseded · recurring event. The section the comment in `scripts/stability.py` points to (in Korean) |
 | [tarkov-companion](https://github.com/MoriochoRadio/tarkov-companion) | A Korean companion web app repository for the same game |
 
-<sub>Raw changes: [tarkov-changes.com](https://changes.tarkov-changes.com/list) · patch notes: [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com/wiki/Changelog) · Escape from Tarkov belongs to Battlestate Games · unofficial fan project · code under the [MIT License](LICENSE)</sub>
+<sub>Raw changes: [tarkov-changes.com](https://changes.tarkov-changes.com/list) · patch notes: [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com/wiki/Changelog) · Escape from Tarkov belongs to Battlestate Games · unofficial fan project · code under the [MIT License](LICENSE) · [third-party terms](THIRD_PARTY_NOTICES.md)</sub>
