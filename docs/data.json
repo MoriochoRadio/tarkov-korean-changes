@@ -1,7 +1,30 @@
 {
-  "generated_at": "2026-12-31T20:58:24Z",
-  "count": 129,
+  "generated_at": "2027-01-01T21:24:09Z",
+  "count": 130,
   "entries": [
+    {
+      "entry_id": "hf9c93fb089",
+      "eft_version": null,
+      "posted_at": null,
+      "scraped_at": "2027-01-01T21:24:06Z",
+      "source_url": "https://changes.tarkov-changes.com/latest",
+      "files_changed": [],
+      "raw_text": "Changes in 1.4.0.1.49629, 31 Dec 2026 - Tarkov Changes\nSkip to content\nTarkov\nChanges\nItems\nAmmo\nLocations\nSeason\nEvents\nChanges\nImages\nSearch items and locations\n/\nPvP\nPvE\nSeasonal\nChanges\nVersion 1.4.0.1.49629\n31 Dec 2026, 14:43 UTC\n, 2 changes\nLocations\nEnd of the Line\nRaid length\n40\n→\n45\n+12%\nEscape time limit coop\n30\n→\n35\n+17%\nPlain text report\nOlder update\nTarkov Changes is a fan project and is not affiliated with Battlestate Games. Game content belongs to its owners.\nImage generator\nJoin the Discord",
+      "locked": true,
+      "summary_ko": "🔒 공개 대기 중 — 원본이 게시 후 12시간 동안 비공개입니다. 잠금이 풀리면 다음 갱신 때 자동으로 한글 해석이 채워집니다.",
+      "tags": [
+        "공개대기"
+      ],
+      "severity": "trivial",
+      "changes": [],
+      "patch_note": {
+        "matched": false,
+        "title": null,
+        "url": null,
+        "reason_ko": "원본 접근 제한으로 아직 분석하지 않았습니다."
+      },
+      "is_submarine": null
+    },
     {
       "entry_id": "1276",
       "eft_version": "1.4.0.0.49581",
